@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Server {
+  id                 String              @id @default(cuid())
+  name               String
+  host               String
+  environment        String              // Production / Staging / Dev
+  monitoringEnabled  Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  healthCheckResults HealthCheckResult[]
+}
+
+model HealthCheckResult {
+  id             String   @id @default(cuid())
+  serverId       String
+  server         Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  status         String   // UP / DOWN
+  responseTimeMs Int?
+  checkedAt      DateTime @default(now())
+
+  @@index([serverId, checkedAt])
+}
