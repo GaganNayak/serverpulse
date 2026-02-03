@@ -7,6 +7,9 @@ import { api } from '@/lib/api';
 interface User {
     id: string;
     username: string;
+    email?: string;
+    name?: string;
+    role: 'ADMIN' | 'VIEWER';
 }
 
 interface AuthContextType {

@@ -15,12 +15,12 @@ export async function getAllServers() {
     });
 }
 
-export async function getServerById(id: string) {
+export async function getServerById(id: string, limit: number = 20) {
     return await prisma.server.findUnique({
         where: { id },
         include: {
             healthCheckResults: {
-                take: 20,
+                take: limit,
                 orderBy: { checkedAt: 'desc' },
             },
         },

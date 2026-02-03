@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/api';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -38,6 +39,7 @@ interface Server {
 }
 
 export default function ServersPage() {
+    const { user } = useAuth();
     const [servers, setServers] = useState<Server[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -48,6 +50,8 @@ export default function ServersPage() {
         environment: 'Production',
         monitoringEnabled: true
     });
+
+    const isAdmin = user?.role === 'ADMIN';
 
     const fetchServers = async () => {
         try {
@@ -100,54 +104,56 @@ export default function ServersPage() {
                     <h2 className="text-3xl font-bold tracking-tight">Servers</h2>
                     <p className="text-muted-foreground">Manage your server inventory and monitoring.</p>
                 </div>
-                <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-                    <DialogTrigger asChild>
-                        <Button className="bg-blue-600 hover:bg-blue-700">
-                            <Plus className="mr-2 h-4 w-4" /> Add Server
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Add New Server</DialogTitle>
-                            <DialogDescription>Enter the details of the server to monitor.</DialogDescription>
-                        </DialogHeader>
-                        <form onSubmit={handleAddServer} className="space-y-4">
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">Name</label>
-                                <Input
-                                    required
-                                    value={newServer.name}
-                                    onChange={e => setNewServer({ ...newServer, name: e.target.value })}
-                                    placeholder="e.g. Production Web 1"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">Host / IP</label>
-                                <Input
-                                    required
-                                    value={newServer.host}
-                                    onChange={e => setNewServer({ ...newServer, host: e.target.value })}
-                                    placeholder="e.g. 192.168.1.1 or example.com"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">Environment</label>
-                                <select
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    value={newServer.environment}
-                                    onChange={e => setNewServer({ ...newServer, environment: e.target.value })}
-                                >
-                                    <option value="Production">Production</option>
-                                    <option value="Staging">Staging</option>
-                                    <option value="Dev">Dev</option>
-                                </select>
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit">Save Server</Button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
+                {isAdmin && (
+                    <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+                        <DialogTrigger asChild>
+                            <Button className="bg-blue-600 hover:bg-blue-700">
+                                <Plus className="mr-2 h-4 w-4" /> Add Server
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Add New Server</DialogTitle>
+                                <DialogDescription>Enter the details of the server to monitor.</DialogDescription>
+                            </DialogHeader>
+                            <form onSubmit={handleAddServer} className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Name</label>
+                                    <Input
+                                        required
+                                        value={newServer.name}
+                                        onChange={e => setNewServer({ ...newServer, name: e.target.value })}
+                                        placeholder="e.g. Production Web 1"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Host / IP</label>
+                                    <Input
+                                        required
+                                        value={newServer.host}
+                                        onChange={e => setNewServer({ ...newServer, host: e.target.value })}
+                                        placeholder="e.g. 192.168.1.1 or example.com"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Environment</label>
+                                    <select
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={newServer.environment}
+                                        onChange={e => setNewServer({ ...newServer, environment: e.target.value })}
+                                    >
+                                        <option value="Production">Production</option>
+                                        <option value="Staging">Staging</option>
+                                        <option value="Dev">Dev</option>
+                                    </select>
+                                </div>
+                                <DialogFooter>
+                                    <Button type="submit">Save Server</Button>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -224,14 +230,16 @@ export default function ServersPage() {
                                                         <ExternalLink className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                                                    onClick={() => handleDelete(server.id)}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
+                                                {isAdmin && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                                        onClick={() => handleDelete(server.id)}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                )}
                                             </div>
                                         </TableCell>
                                     </TableRow>

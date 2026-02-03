@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Server, CheckCircle2, XCircle, AlertCircle, Clock } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 
 interface Stats {
     totalServers: number;
@@ -32,8 +32,8 @@ export default function DashboardPage() {
         };
         fetchStats();
 
-        // Refresh every 30 seconds
-        const interval = setInterval(fetchStats, 30000);
+        // Refresh every 10 seconds
+        const interval = setInterval(fetchStats, 10000);
         return () => clearInterval(interval);
     }, []);
 
@@ -114,9 +114,16 @@ export default function DashboardPage() {
                                         <TableCell>
                                             <Badge variant="outline">{failure.server.environment}</Badge>
                                         </TableCell>
-                                        <TableCell className="text-slate-500 flex items-center gap-1 text-xs">
-                                            <Clock className="h-3 w-3" />
-                                            {formatDistanceToNow(new Date(failure.checkedAt), { addSuffix: true })}
+                                        <TableCell className="text-slate-500">
+                                            <div className="flex flex-col gap-0.5">
+                                                <span className="text-sm font-medium text-slate-700">
+                                                    {format(new Date(failure.checkedAt), 'HH:mm:ss')}
+                                                </span>
+                                                <span className="text-[10px] flex items-center gap-1">
+                                                    <Clock className="h-2 w-2" />
+                                                    {formatDistanceToNow(new Date(failure.checkedAt), { addSuffix: true })}
+                                                </span>
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             <Badge className="bg-red-100 text-red-600 border-red-200">

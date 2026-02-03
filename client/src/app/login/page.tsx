@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Activity } from 'lucide-react';
+import Link from 'next/link';
 
 export default function LoginPage() {
-    const [username, setUsername] = useState('');
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const { login } = useAuth();
@@ -20,7 +21,7 @@ export default function LoginPage() {
         setIsLoading(true);
 
         try {
-            const res = await api.post('/auth/login', { username, password });
+            const res = await api.post('/auth/login', { identifier, password });
             login(res.data.token, res.data.user);
             toast.success('Logged in successfully');
         } catch (error: any) {
@@ -46,10 +47,11 @@ export default function LoginPage() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Input
-                                placeholder="Username"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                placeholder="Username or Email"
+                                value={identifier}
+                                onChange={(e) => setIdentifier(e.target.value)}
                                 required
+                                suppressHydrationWarning
                             />
                         </div>
                         <div className="space-y-2">
@@ -59,13 +61,20 @@ export default function LoginPage() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
+                                suppressHydrationWarning
                             />
                         </div>
                     </CardContent>
-                    <CardFooter>
+                    <CardFooter className="flex flex-col space-y-4">
                         <Button className="w-full bg-blue-600 hover:bg-blue-700" type="submit" disabled={isLoading}>
                             {isLoading ? 'Logging in...' : 'Login'}
                         </Button>
+                        <p className="text-center text-sm text-slate-600">
+                            Don't have an account?{' '}
+                            <Link href="/signup" className="text-blue-600 hover:underline">
+                                Sign Up
+                            </Link>
+                        </p>
                     </CardFooter>
                 </form>
             </Card>

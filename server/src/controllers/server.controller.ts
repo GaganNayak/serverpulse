@@ -13,7 +13,8 @@ export async function listServers(req: Request, res: Response) {
 
 export async function getServer(req: Request, res: Response) {
     try {
-        const server = await serverService.getServerById(req.params.id as string);
+        const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+        const server = await serverService.getServerById(req.params.id as string, limit);
         if (!server) return res.status(404).json({ error: 'Server not found' });
         res.json(server);
     } catch (error: any) {

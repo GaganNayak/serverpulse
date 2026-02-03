@@ -9,7 +9,8 @@ import {
     Server,
     LogOut,
     Activity,
-    User
+    User,
+    Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,7 @@ export default function DashboardLayout({
     const navItems = [
         { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
         { name: 'Servers', href: '/servers', icon: Server },
+        { name: 'IP Management', href: '/ip-management', icon: Shield },
     ];
 
     return (
@@ -77,7 +79,9 @@ export default function DashboardLayout({
                         </div>
                         <div className="flex-1 overflow-hidden">
                             <p className="text-sm font-medium truncate">{user.username}</p>
-                            <p className="text-xs text-slate-500">Administrator</p>
+                            <p className="text-xs text-slate-500">
+                                {user.role === 'ADMIN' ? 'Administrator' : 'Viewer'}
+                            </p>
                         </div>
                     </div>
                     <Button

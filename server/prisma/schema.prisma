@@ -8,10 +8,18 @@ datasource db {
 
 model User {
   id        String   @id @default(cuid())
+  name      String?
   username  String   @unique
+  email     String   @unique
   password  String
+  role      Role     @default(VIEWER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  VIEWER
 }
 
 model Server {
@@ -34,4 +42,21 @@ model HealthCheckResult {
   checkedAt      DateTime @default(now())
 
   @@index([serverId, checkedAt])
+}
+
+model IpAssignment {
+  id           String    @id @default(cuid())
+  ipAddress    String
+  employeeId   String
+  employeeName String
+  assetType    String    // Laptop / Desktop / Server
+  status       String    @default("ACTIVE") // ACTIVE / RELEASED
+  assignedAt   DateTime  @default(now())
+  releasedAt   DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([employeeName])
+  @@index([status])
+  @@index([ipAddress])
 }
